@@ -55,10 +55,14 @@ class FlexClusterArch:
         self.soc_register_size       = 0x00010000
         self.soc_register_eoc        = 0x70000000
 
-        # HBM disabled for the local TCDM smoke test
-        self.hbm_west_channels       = 0
+        # One west HBM2E channel per mesh row. Update the count when resizing.
+        self.hbm_west_channels       = 4
+        self.hbm_type                = "HBM2E-3600.json"
         self.hbm_start_base          = 0xc0000000
-        self.hbm_node_addr_space     = 0x00000000
+        # Channel bases are spaced 3 GiB apart. Only the first 2 GiB are mapped.
+        self.hbm_node_addr_space     = 0xc0000000
+        self.hbm_channel_size        = 0x80000000
+        self.hbm_access_size         = 32
 
         # Legacy SDK definitions required by flex_runtime.h.
         # The legacy synchronization region is unmapped on V2.

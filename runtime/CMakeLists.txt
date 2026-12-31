@@ -21,8 +21,8 @@ cmake_minimum_required(VERSION 3.13)
 project(SoftHier LANGUAGES C)
 
 # Specify the RISC-V compiler
-set(COMPILER "riscv32-unknown-elf-gcc")
-set(OBJDUMPER "riscv32-unknown-elf-objdump")
+set(COMPILER "riscv32-unknown-elf-gcc" CACHE STRING "RISC-V C compiler")
+set(OBJDUMPER "riscv32-unknown-elf-objdump" CACHE STRING "RISC-V disassembler")
 
 # Default SRC_DIR to "app_example" if not provided
 set(SRC_DIR ${SRC_DIR} CACHE STRING "Source directory")
@@ -46,7 +46,12 @@ set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/runtime/flex_memory.ld)
 
 add_custom_command(
     OUTPUT softhier.elf
-    COMMAND ${COMPILER} -I ${CMAKE_SOURCE_DIR}/runtime/include -I ${INCLUDE_DIRS} -T ${LINKER_SCRIPT} -nostartfiles -mabi=ilp32d -mcmodel=medlow -march=${RISCV_ARCH} -g -O3 -ffast-math -fno-builtin -fno-tree-vectorize -fno-common -ffunction-sections -Wl,--gc-sections -o softhier.elf ${CMAKE_SOURCE_DIR}/runtime/flex_start.s ${SOURCES}
+    COMMAND ${COMPILER} ${APP_CFLAGS} -I ${CMAKE_SOURCE_DIR}/runtime/include -I ${INCLUDE_DIRS}
+            -T ${LINKER_SCRIPT} ${APP_LDFLAGS} -nostartfiles -mabi=ilp32d -mcmodel=medlow
+            -march=${RISCV_ARCH} -g -O3 -ffast-math -fno-builtin -fno-tree-vectorize
+            -fno-common -ffunction-sections -Wl,--gc-sections -o softhier.elf
+            ${CMAKE_SOURCE_DIR}/runtime/flex_start.s ${SOURCES}
+    DEPENDS ${CMAKE_SOURCE_DIR}/runtime/flex_start.s ${LINKER_SCRIPT} ${SOURCES} ${APP_DEPENDS}
     COMMENT "Generating softhier.elf"
 )
 

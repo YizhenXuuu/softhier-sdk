@@ -63,13 +63,17 @@ S_HEADER = """#
 
 parser = argparse.ArgumentParser(description="Generate C and S header files from a SoftHier configuration file.")
 parser.add_argument("input_file", nargs="?", default="pulp/pulp/chips/soft_hier_old/flex_cluster_arch.py", help="Path to the input Python file")
+parser.add_argument("--out-dir", type=Path, help="Write both headers to a separate build directory")
+parser.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
+                    help="Override an integer architecture field for this build")
 args = parser.parse_args()
 input_file = args.input_file
 
 # Read the input Python file
 repo_root = Path(__file__).resolve().parents[2]
-C_header_file = repo_root / 'soft_hier_sdk/runtime/runtime/include/flex_cluster_arch.h'
-S_header_file = repo_root / 'soft_hier_sdk/runtime/runtime/include/flex_cluster_arch.inc'
+out_dir = args.out_dir or repo_root / 'soft_hier_sdk/runtime/runtime/include'
+C_header_file = out_dir / 'flex_cluster_arch.h'
+S_header_file = out_dir / 'flex_cluster_arch.inc'
 C_header_file.parent.mkdir(parents=True, exist_ok=True)
 
 # Initialize a dictionary to store the class attributes and their values
@@ -84,6 +88,17 @@ with open(input_file, 'r') as file:
             attr_name = match.group(1)
             attr_value = match.group(2)
             attributes[attr_name] = attr_value
+
+for override in args.param:
+    key, _, value = override.partition("=")
+    try:
+        if key not in attributes:
+            parser.error(f"Unknown architecture field: {key}")
+        int(attributes[key], 0)
+        number = int(value, 0)
+    except ValueError:
+        parser.error(f"Expected an integer field and value: {override}")
+    attributes[key] = hex(number) if attributes[key].startswith("0x") else str(number)
 
 # Write the output C header file
 with open(C_header_file, 'w') as file:

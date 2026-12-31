@@ -17,7 +17,8 @@ PHDRS
 /* file. It should define at least the L1 and L3 memory blocks. */
 MEMORY
 {
-    L1  (rwxa) : ORIGIN = 0x00000010, LENGTH = 0x00100000
+    /* Keep the first 16 bytes free without extending L1 beyond the configured TCDM. */
+    L1  (rwxa) : ORIGIN = ARCH_CLUSTER_TCDM_BASE + 0x10, LENGTH = ARCH_CLUSTER_TCDM_SIZE - 0x10
     L3  (rwxa) : ORIGIN = 0x80000000, LENGTH = 0x80000000
     HBM (rwxa) : ORIGIN = 0xc0000000, LENGTH = 0x20000000
 }
